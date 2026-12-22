@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://tests/BlockPractice.cs" id="1"]
+[ext_resource type="PackedScene" path="res://test_scene.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://main/hostile_projectile.tscn" id="3"]
+
+[node name="TestScene" instance=ExtResource("2")]
+
+[node name="BlockPractice" type="Node" parent="."]
+script = ExtResource("1")
+ProjectileScene = ExtResource("3")

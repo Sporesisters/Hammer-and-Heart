@@ -97,7 +97,10 @@ Elaine = NodePath("../../Elaine")
 
 [node name="Elaine" parent="." instance=ExtResource("4_coq8p")]
 
-[node name="Hammer" parent="Elaine" index="6" node_paths=PackedStringArray("Annabelle")]
+[node name="BlockComponent" parent="Elaine" index="6" node_paths=PackedStringArray("ProtectedEntity")]
+ProtectedEntity = NodePath("../../Annabelle")
+
+[node name="Hammer" parent="Elaine" index="7" node_paths=PackedStringArray("Annabelle")]
 Annabelle = NodePath("../../Annabelle")
 
 [node name="Spider" parent="." instance=ExtResource("7_8pr8v")]

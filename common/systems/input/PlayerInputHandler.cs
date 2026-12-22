@@ -18,6 +18,7 @@ public partial class PlayerInputHandler : InputHandler
 	private const string MOVE_DOWN = "move_down";
 
 	private const string ATTACK = "attack";
+	private const string BLOCK = "block";
 	private const string SWAP_CHARACTER = "swap_character";
 	private const string KISS = "kiss";
 	private const string SOUP_ELAINE = "soup_elaine";
@@ -48,13 +49,16 @@ public partial class PlayerInputHandler : InputHandler
 		bool primaryAttackPressed = Input.IsActionPressed(ATTACK);
 		bool primaryAttackJustPressed = Input.IsActionJustPressed(ATTACK);
 		if (!primaryAttackPressed && !primaryAttackJustPressed) _ignorePrimaryAttack = false;
+		bool blockJustPressed = Input.IsActionJustPressed(BLOCK);
+		bool blockHeld = Input.IsActionPressed(BLOCK);
+
 
 		bool swapCharacter = Input.IsActionJustPressed(SWAP_CHARACTER);
 		bool kissPressed = Input.IsActionPressed(KISS);
 		bool attackPressed = !_ignorePrimaryAttack && primaryAttackPressed;
 		bool attackJustPressed = !_ignorePrimaryAttack && primaryAttackJustPressed;
 
-		return new InputCommand(moveDirection, attackPressed, swapCharacter, kissPressed, CollectAimPoint(), attackJustPressed, CollectSoupRequest());
+		return new InputCommand(moveDirection, attackPressed, swapCharacter, kissPressed, CollectAimPoint(), attackJustPressed, CollectSoupRequest(), blockJustPressed, blockHeld);
 	}
 
 	/// <summary>Consumes the attack input shared by the mouse and gamepad menu confirmation.</summary>

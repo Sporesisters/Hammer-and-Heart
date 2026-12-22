@@ -33,10 +33,14 @@ public partial class MovementComponent : ComponentBase, IInputReceiver
 
 		var statsComponent = Entity?.GetComponent<StatsComponent>();
 		var gravityComponent = Entity?.GetComponent<GravityComponent>();
+		var blockComponent = Entity?.GetComponent<BlockComponent>();
 
 		if (statsComponent is null) return;
 
 		float speed = statsComponent.GetStat(StatType.MoveSpeed)?.CurrentStatValue ?? 0f;
+
+		if (blockComponent?.IsBlocking == true)
+			speed *= 0.5f;
 		Vector3 velocity = Vector3.Zero;
 
 		if (_inputDirection != Vector2.Zero)

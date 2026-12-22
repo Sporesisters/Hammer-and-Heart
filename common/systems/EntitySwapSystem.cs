@@ -257,6 +257,12 @@ public partial class EntitySwapSystem : Node
 	/// <param name="newEntity">The entity taking control, or <c>null</c> when the party is defeated.</param>
 	private void SetActiveEntity(Entity? newEntity)
 	{
+		if (_currentEntity != newEntity && _currentEntity is not null)
+		{
+			foreach (IInputReceiver receiver in _currentEntity.GetAllComponents().Values.OfType<IInputReceiver>())
+				receiver.ClearInput();
+		}
+
 		_currentEntity = newEntity;
 		if (InputHandler is not null) InputHandler.InputTarget = newEntity;
 		if (newEntity is null) return;
