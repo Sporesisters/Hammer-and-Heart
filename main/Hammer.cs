@@ -257,7 +257,7 @@ public partial class Hammer : ComponentBase, IInputReceiver
 	/// <summary>
 	/// Applies hammer damage and destroys the robot when its health is depleted.
 	/// </summary>
-	private static void DamageRobot(Entity robot, float damage)
+	internal static void DamageRobot(Entity robot, float damage)
 	{
 		if (robot.HasMeta(DestroyingMeta))
 			return;

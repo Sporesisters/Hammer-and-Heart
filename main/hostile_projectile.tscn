@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://main/HostileProjectile.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(1, 0.3, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.2, 0.05, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("material")
+radius = 0.2
+height = 0.4
+
+[node name="HostileProjectile" type="Node3D"]
+script = ExtResource("1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")

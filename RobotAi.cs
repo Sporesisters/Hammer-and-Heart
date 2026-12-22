@@ -19,11 +19,24 @@ public partial class RobotAi : Node
 	private float _detectionRange;
 	private float _attackRange;
 	private Vector3 _spawnPosition;
+	private float _staggerRemaining;
+
+	[Export(PropertyHint.Range, "0,5,0.1")]
+	public float ParryStaggerSeconds { get; set; } = 1f;
+
+	public bool IsStaggered => _staggerRemaining > 0f;
 
 	public override void _Process(double delta)
 	{
 		// A robot being destroyed shrinks away for a moment and must not attack meanwhile.
 		if (_robot is null || !IsInstanceValid(_robot) || _robot.IsQueuedForDeletion() || _robot.HasMeta(Hammer.DestroyingMeta)) return;
+
+		if (IsStaggered)
+		{
+			_staggerRemaining = Mathf.Max(0f, _staggerRemaining - (float)delta);
+			_robot.GetComponent<MovementComponent>()?.ReceiveInput(InputCommand.Empty);
+			return;
+		}
 
 		if (!TrySelectTarget(out _))
 		{
@@ -45,7 +58,7 @@ public partial class RobotAi : Node
 		robot.Blackboard.SetData("StoppingDistance", _attackRange);
 
 		var attackCooldownNode = new Cooldown("AttackCooldown", cooldownTime: attackCooldown);
-		attackCooldownNode.AddChild(new Leaf("AttackTarget", strategy: new AttackAction(robot)));
+		attackCooldownNode.AddChild(new Leaf("AttackTarget", strategy: new AttackAction(robot, Stagger)));
 
 		var attackConditional = new Conditional("TargetInAttackRange", priority: 3, condition: HasTargetInAttackRange);
 		attackConditional.AddChild(attackCooldownNode);
@@ -150,7 +163,13 @@ public partial class RobotAi : Node
 		return direction.Length();
 	}
 
-	private sealed class AttackAction(Entity robot) : BTAction
+	private void Stagger()
+	{
+		_staggerRemaining = Mathf.Max(0f, ParryStaggerSeconds);
+		_robot?.GetComponent<MovementComponent>()?.ReceiveInput(InputCommand.Empty);
+	}
+
+	private sealed class AttackAction(Entity robot, System.Action stagger) : BTAction
 	{
 		public BTNodeStatus Execute(float deltaTime)
 		{
@@ -159,11 +178,24 @@ public partial class RobotAi : Node
 				return BTNodeStatus.Failure;
 
 			Stat? damage = robot.GetComponent<StatsComponent>()?.GetStat(StatType.Damage);
-			if (damage is null || target.GetComponent<CharacterComponent>()?.Character is null
-				|| target.GetComponent<StatsComponent>()?.ApplyDamage(damage.CurrentStatValue) is not { } health)
+			if (damage is null || robot.GetComponent<CharacterComponent>()?.Character is not { } attacker
+				|| target.GetComponent<CharacterComponent>()?.Character is null)
 				return BTNodeStatus.Failure;
 
-			LoggerService.Info($"[{robot.EntityIdentity.ShortId}] hit [{target.EntityIdentity.ShortId}]: health {health.CurrentStatValue}/{health.MaximumValue}.");
+			BlockComponent? defender = BlockComponent.FindDefender(target, attacker.GlobalPosition);
+			if (defender?.IsParryWindowOpen == true)
+			{
+				stagger();
+				LoggerService.Info($"[{robot.EntityIdentity.ShortId}] was parried.");
+				return BTNodeStatus.Success;
+			}
+
+			Entity damageTarget = defender?.Entity ?? target;
+			float amount = damage.CurrentStatValue * (defender?.BlockDamageMultiplier ?? 1f);
+			if (damageTarget.GetComponent<StatsComponent>()?.ApplyDamage(amount) is not { } health)
+				return BTNodeStatus.Failure;
+
+			LoggerService.Info($"[{robot.EntityIdentity.ShortId}] hit [{damageTarget.EntityIdentity.ShortId}]: health {health.CurrentStatValue}/{health.MaximumValue}.");
 			return BTNodeStatus.Success;
 		}
 	}

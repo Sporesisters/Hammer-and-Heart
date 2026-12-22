@@ -63,12 +63,22 @@ Two control schemes are being playtested (GDD p.6). Press **F1** to switch betwe
 | Aim | `Mouse` | Aims where you walk | ✅ | ✅ |
 | Attack | `Left click` | `Cross` / `R2` | Active girl (hammer or kiss) | Elaine's hammer |
 | Kiss | `Right click` | `Square` / `L2` | — | Annabelle's kiss |
+| Block / parry | `Shift` | `L3` | While controlling Elaine | Elaine |
 | Switch girl | `Tab` | `Circle` | ✅ | Disabled |
 | Pause and options | `Esc` | `Start` | ✅ | ✅ |
 | Change scheme | `F1` | `L1` | ✅ | ✅ |
 | Hide/show controls panel | `F2` | `Select` | ✅ | ✅ |
 
 In *Switching* the girl you control leads; in *Two-headed unit* Elaine always leads.
+
+Holding block shows a temporary blue shield, halves Elaine's movement speed and reduces frontal
+damage by half. Pressing block shortly before a frontal hit parries it; melee attackers are staggered and hostile shots fly back.
+Annabelle is covered when close behind Elaine: blocked damage goes to Elaine instead. The block
+angle, damage multiplier, parry window and ally-cover dimensions can be tuned on `BlockComponent`.
+
+The regular test level has no ranged enemy. To try projectile parrying, run
+`tests/block_practice.tscn` in Godot; its robot fires practice shots. New ranged enemies can
+instantiate `main/hostile_projectile.tscn` and call `HostileProjectile.Launch`.
 
 With a mouse, characters face the point it is over. On a gamepad they face where they walk, which
 is easier than aiming with a stick; the handler switches between the two with the last input used.
